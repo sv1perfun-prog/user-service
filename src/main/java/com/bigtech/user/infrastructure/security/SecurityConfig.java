@@ -1,9 +1,12 @@
 package com.bigtech.user.infrastructure.security;
 
 import com.bigtech.user.application.AuthService;
+import com.bigtech.user.interfaces.rest.ApiPaths;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -23,6 +26,8 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @EnableWebSecurity
 public class SecurityConfig {
 
+    private static final String ALLOWED_ORIGINS_PROPERTY = "${app.cors.allowed-origins}";
+
     @Bean
     SecurityFilterChain securityFilterChain(final HttpSecurity http, final AuthService authService) throws Exception {
         return http
@@ -34,7 +39,10 @@ public class SecurityConfig {
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(
                         new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/register", "/api/auth/login", "/actuator/health").permitAll()
+                        .requestMatchers(
+                                ApiPaths.AUTH + ApiPaths.REGISTER,
+                                ApiPaths.AUTH + ApiPaths.LOGIN,
+                                ApiPaths.HEALTH).permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(new BearerTokenAuthenticationFilter(authService),
                         UsernamePasswordAuthenticationFilter.class)
@@ -47,13 +55,18 @@ public class SecurityConfig {
     }
 
     @Bean
-    CorsConfigurationSource corsConfigurationSource(@Value("${app.cors.allowed-origins}") final List<String> origins) {
+    CorsConfigurationSource corsConfigurationSource(@Value(ALLOWED_ORIGINS_PROPERTY) final List<String> origins) {
         final CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(origins);
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type"));
+        configuration.setAllowedMethods(List.of(
+                HttpMethod.GET.name(),
+                HttpMethod.POST.name(),
+                HttpMethod.PUT.name(),
+                HttpMethod.DELETE.name(),
+                HttpMethod.OPTIONS.name()));
+        configuration.setAllowedHeaders(List.of(HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE));
         final UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", configuration);
+        source.registerCorsConfiguration(ApiPaths.ANY, configuration);
         return source;
     }
 }

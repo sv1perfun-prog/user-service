@@ -18,7 +18,10 @@ public class AuthFacade {
     private final AuthRestMapper authMapper;
     private final UserRestMapper userMapper;
 
-    public AuthFacade(final AuthService authService, final AuthRestMapper authMapper, final UserRestMapper userMapper) {
+    public AuthFacade(
+            final AuthService authService,
+            final AuthRestMapper authMapper,
+            final UserRestMapper userMapper) {
         this.authService = authService;
         this.authMapper = authMapper;
         this.userMapper = userMapper;

@@ -13,11 +13,17 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "users")
+@Table(name = UserEntity.TABLE)
 @Getter
 @Setter
 @NoArgsConstructor
 public class UserEntity {
+
+    static final String TABLE = "users";
+    private static final String PASSWORD_HASH_COLUMN = "password_hash";
+    private static final String FULL_NAME_COLUMN = "full_name";
+    private static final String BIRTH_DATE_COLUMN = "birth_date";
+    private static final String REGISTERED_AT_COLUMN = "registered_at";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -26,15 +32,15 @@ public class UserEntity {
     @Column(nullable = false, unique = true, length = 255)
     private String email;
 
-    @Column(name = "password_hash", nullable = false)
+    @Column(name = PASSWORD_HASH_COLUMN, nullable = false)
     private String passwordHash;
 
-    @Column(name = "full_name", nullable = false, length = 255)
+    @Column(name = FULL_NAME_COLUMN, nullable = false, length = 255)
     private String fullName;
 
-    @Column(name = "birth_date", nullable = false)
+    @Column(name = BIRTH_DATE_COLUMN, nullable = false)
     private LocalDate birthDate;
 
-    @Column(name = "registered_at", nullable = false)
+    @Column(name = REGISTERED_AT_COLUMN, nullable = false)
     private Instant registeredAt;
 }

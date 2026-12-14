@@ -27,14 +27,18 @@ import org.springframework.stereotype.Component;
 class JwtAccessTokenProvider implements AccessTokenProvider {
 
     private static final String ISSUER = "user-service";
+    private static final String SECRET_PROPERTY = "${app.auth.jwt-secret}";
+    private static final String TOKEN_TTL_PROPERTY = "${app.auth.token-ttl-hours}";
+    private static final String KEY_ALGORITHM = "HmacSHA256";
+    private static final String SHORT_SECRET_MESSAGE = "app.auth.jwt-secret must be at least %d bytes";
     private static final int MIN_SECRET_BYTES = 32;
 
     private final JwtEncoder encoder;
     private final NimbusJwtDecoder decoder;
     private final Duration tokenTtl;
 
-    JwtAccessTokenProvider(@Value("${app.auth.jwt-secret}") final String base64Secret,
-                           @Value("${app.auth.token-ttl-hours}") final long tokenTtlHours) {
+    JwtAccessTokenProvider(@Value(SECRET_PROPERTY) final String base64Secret,
+                           @Value(TOKEN_TTL_PROPERTY) final long tokenTtlHours) {
         final SecretKey key = toKey(base64Secret);
         this.encoder = new NimbusJwtEncoder(new ImmutableSecret<>(key));
         this.decoder = NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
@@ -70,8 +74,8 @@ class JwtAccessTokenProvider implements AccessTokenProvider {
     private static SecretKey toKey(final String base64Secret) {
         final byte[] bytes = Base64.getDecoder().decode(base64Secret.trim());
         if (bytes.length < MIN_SECRET_BYTES) {
-            throw new IllegalStateException("app.auth.jwt-secret must be at least " + MIN_SECRET_BYTES + " bytes");
+            throw new IllegalStateException(SHORT_SECRET_MESSAGE.formatted(MIN_SECRET_BYTES));
         }
-        return new SecretKeySpec(bytes, "HmacSHA256");
+        return new SecretKeySpec(bytes, KEY_ALGORITHM);
     }
 }

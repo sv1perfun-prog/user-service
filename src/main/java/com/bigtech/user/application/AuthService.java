@@ -20,7 +20,10 @@ public class AuthService {
     private final AccessTokenProvider tokens;
     private final PasswordEncoder passwordEncoder;
 
-    public AuthService(final UserRepository users, final AccessTokenProvider tokens, final PasswordEncoder passwordEncoder) {
+    public AuthService(
+            final UserRepository users,
+            final AccessTokenProvider tokens,
+            final PasswordEncoder passwordEncoder) {
         this.users = users;
         this.tokens = tokens;
         this.passwordEncoder = passwordEncoder;

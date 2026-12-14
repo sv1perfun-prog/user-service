@@ -20,6 +20,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class BearerTokenAuthenticationFilter extends OncePerRequestFilter {
 
     private static final String PREFIX = "Bearer ";
+    private static final String USER_ROLE = "ROLE_USER";
 
     private final AuthService authService;
 
@@ -28,14 +29,17 @@ public class BearerTokenAuthenticationFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(final HttpServletRequest request, final HttpServletResponse response, final FilterChain chain)
+    protected void doFilterInternal(
+            final HttpServletRequest request,
+            final HttpServletResponse response,
+            final FilterChain chain)
             throws ServletException, IOException {
         final String header = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (header != null && header.startsWith(PREFIX)) {
             authService.findUserIdByToken(header.substring(PREFIX.length()).trim())
                     .ifPresent(userId -> SecurityContextHolder.getContext().setAuthentication(
                             new UsernamePasswordAuthenticationToken(
-                                    userId, null, List.of(new SimpleGrantedAuthority("ROLE_USER")))));
+                                    userId, null, List.of(new SimpleGrantedAuthority(USER_ROLE)))));
         }
         chain.doFilter(request, response);
     }

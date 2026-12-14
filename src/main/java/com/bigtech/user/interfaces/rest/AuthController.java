@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/auth")
+@RequestMapping(ApiPaths.AUTH)
 public class AuthController {
 
     private final AuthFacade authFacade;
@@ -26,18 +26,18 @@ public class AuthController {
         this.authFacade = authFacade;
     }
 
-    @PostMapping("/register")
+    @PostMapping(ApiPaths.REGISTER)
     public ResponseEntity<UserResponse> register(@Valid @RequestBody final RegisterRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(authFacade.register(request));
     }
 
-    @PostMapping("/login")
+    @PostMapping(ApiPaths.LOGIN)
     public LoginResponse login(@Valid @RequestBody final LoginRequest request) {
         return authFacade.login(request);
     }
 
     /** Called by other services to check a Bearer token. Returns 401 when the token is invalid. */
-    @GetMapping("/validate")
+    @GetMapping(ApiPaths.VALIDATE)
     public TokenValidationResponse validate(@AuthenticationPrincipal final Long userId) {
         return authFacade.validate(userId);
     }

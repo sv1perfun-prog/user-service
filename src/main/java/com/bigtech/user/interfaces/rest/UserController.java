@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/users")
+@RequestMapping(ApiPaths.USERS)
 public class UserController {
 
     private final UserFacade userFacade;
@@ -17,7 +17,7 @@ public class UserController {
         this.userFacade = userFacade;
     }
 
-    @GetMapping("/me")
+    @GetMapping(ApiPaths.CURRENT_USER)
     public UserResponse me(@AuthenticationPrincipal final Long userId) {
         return userFacade.getUser(userId);
     }

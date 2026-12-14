@@ -3,5 +3,9 @@ package com.bigtech.user.application.dto;
 import java.time.LocalDate;
 
 /** Input of the user registration use case. */
-public record RegisterUserCommand(String email, String password, String fullName, LocalDate birthDate) {
+public record RegisterUserCommand(
+        String email,
+        String password,
+        String fullName,
+        LocalDate birthDate) {
 }

@@ -13,11 +13,15 @@ import org.mapstruct.ReportingPolicy;
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING, unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface AuthRestMapper {
 
+    String TOKEN_TYPE_FIELD = "tokenType";
+    String TOKEN_TYPE = "Bearer";
+    String USER_ID_FIELD = "userId";
+
     RegisterUserCommand toCommand(RegisterRequest request);
 
-    @Mapping(target = "tokenType", constant = "Bearer")
+    @Mapping(target = TOKEN_TYPE_FIELD, constant = TOKEN_TYPE)
     LoginResponse toLoginResponse(IssuedToken token);
 
-    @Mapping(target = "userId", source = "userId")
+    @Mapping(target = USER_ID_FIELD, source = USER_ID_FIELD)
     TokenValidationResponse toTokenValidationResponse(Long userId);
 }
