@@ -72,3 +72,11 @@ databaseChangeLog:
             columns:
               - column:
                   name: user_id
+
+  # Access tokens are stateless JWTs now, so nothing is stored.
+  - changeSet:
+      id: 003-drop-access-tokens
+      author: big-tech
+      changes:
+        - dropTable:
+            tableName: access_tokens

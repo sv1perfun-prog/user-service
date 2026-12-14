@@ -2,6 +2,7 @@ package com.bigtech.user.infrastructure.persistence;
 
 import com.bigtech.user.domain.model.User;
 import com.bigtech.user.domain.repository.UserRepository;
+import com.bigtech.user.infrastructure.persistence.mapper.UserPersistenceMapper;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
 
@@ -10,40 +11,30 @@ import org.springframework.stereotype.Repository;
 class JpaUserRepository implements UserRepository {
 
     private final SpringDataUserRepository jpa;
+    private final UserPersistenceMapper mapper;
 
-    JpaUserRepository(SpringDataUserRepository jpa) {
+    JpaUserRepository(SpringDataUserRepository jpa, UserPersistenceMapper mapper) {
         this.jpa = jpa;
+        this.mapper = mapper;
     }
 
     @Override
     public User save(User user) {
-        // Only inserts are supported at this stage: the domain never updates users yet.
-        UserEntity entity = new UserEntity();
-        entity.setEmail(user.email());
-        entity.setPasswordHash(user.passwordHash());
-        entity.setFullName(user.fullName());
-        entity.setBirthDate(user.birthDate());
-        entity.setRegisteredAt(user.registeredAt());
-        return toDomain(jpa.save(entity));
+        return mapper.toDomain(jpa.save(mapper.toEntity(user)));
     }
 
     @Override
     public Optional<User> findById(Long id) {
-        return jpa.findById(id).map(JpaUserRepository::toDomain);
+        return jpa.findById(id).map(mapper::toDomain);
     }
 
     @Override
     public Optional<User> findByEmail(String email) {
-        return jpa.findByEmail(email).map(JpaUserRepository::toDomain);
+        return jpa.findByEmail(email).map(mapper::toDomain);
     }
 
     @Override
     public boolean existsByEmail(String email) {
         return jpa.existsByEmail(email);
-    }
-
-    private static User toDomain(UserEntity e) {
-        return new User(e.getId(), e.getEmail(), e.getPasswordHash(), e.getFullName(),
-                e.getBirthDate(), e.getRegisteredAt());
     }
 }

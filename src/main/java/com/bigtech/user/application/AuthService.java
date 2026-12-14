@@ -1,22 +1,14 @@
 package com.bigtech.user.application;
 
+import com.bigtech.user.application.dto.IssuedToken;
+import com.bigtech.user.application.dto.RegisterUserCommand;
+import com.bigtech.user.application.port.AccessTokenProvider;
 import com.bigtech.user.domain.exception.EmailAlreadyRegisteredException;
 import com.bigtech.user.domain.exception.InvalidCredentialsException;
-import com.bigtech.user.domain.model.AccessToken;
 import com.bigtech.user.domain.model.User;
-import com.bigtech.user.domain.repository.AccessTokenRepository;
 import com.bigtech.user.domain.repository.UserRepository;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
-import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDate;
-import java.util.Base64;
-import java.util.HexFormat;
 import java.util.Optional;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,55 +16,41 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class AuthService {
 
-    private static final SecureRandom RANDOM = new SecureRandom();
-
     private final UserRepository users;
-    private final AccessTokenRepository tokens;
+    private final AccessTokenProvider tokens;
     private final PasswordEncoder passwordEncoder;
-    private final Duration tokenTtl;
 
-    public AuthService(UserRepository users,
-                       AccessTokenRepository tokens,
-                       PasswordEncoder passwordEncoder,
-                       @Value("${app.auth.token-ttl-hours}") long tokenTtlHours) {
+    public AuthService(UserRepository users, AccessTokenProvider tokens, PasswordEncoder passwordEncoder) {
         this.users = users;
         this.tokens = tokens;
         this.passwordEncoder = passwordEncoder;
-        this.tokenTtl = Duration.ofHours(tokenTtlHours);
     }
 
     @Transactional
-    public User register(String email, String rawPassword, String fullName, LocalDate birthDate) {
-        String normalizedEmail = normalizeEmail(email);
+    public User register(RegisterUserCommand command) {
+        String normalizedEmail = normalizeEmail(command.email());
         if (users.existsByEmail(normalizedEmail)) {
             throw new EmailAlreadyRegisteredException(normalizedEmail);
         }
         return users.save(new User(
                 null,
                 normalizedEmail,
-                passwordEncoder.encode(rawPassword),
-                fullName.trim(),
-                birthDate,
+                passwordEncoder.encode(command.password()),
+                command.fullName().trim(),
+                command.birthDate(),
                 Instant.now()));
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public IssuedToken login(String email, String rawPassword) {
         User user = users.findByEmail(normalizeEmail(email))
                 .filter(u -> passwordEncoder.matches(rawPassword, u.passwordHash()))
                 .orElseThrow(InvalidCredentialsException::new);
-
-        String rawToken = generateRawToken();
-        Instant expiresAt = Instant.now().plus(tokenTtl);
-        tokens.save(new AccessToken(sha256Hex(rawToken), user.id(), expiresAt));
-        return new IssuedToken(rawToken, expiresAt);
+        return tokens.issue(user.id());
     }
 
-    @Transactional(readOnly = true)
-    public Optional<Long> findUserIdByToken(String rawToken) {
-        return tokens.findByTokenHash(sha256Hex(rawToken))
-                .filter(token -> token.expiresAt().isAfter(Instant.now()))
-                .map(AccessToken::userId);
+    public Optional<Long> findUserIdByToken(String token) {
+        return tokens.findUserId(token);
     }
 
     @Transactional(readOnly = true)
@@ -82,24 +60,5 @@ public class AuthService {
 
     private static String normalizeEmail(String email) {
         return email.trim().toLowerCase();
-    }
-
-    private static String generateRawToken() {
-        byte[] bytes = new byte[32];
-        RANDOM.nextBytes(bytes);
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-    }
-
-    private static String sha256Hex(String value) {
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256")
-                    .digest(value.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(digest);
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 is not available", e);
-        }
-    }
-
-    public record IssuedToken(String accessToken, Instant expiresAt) {
     }
 }
