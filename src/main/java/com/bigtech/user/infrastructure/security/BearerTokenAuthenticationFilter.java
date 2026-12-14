@@ -23,14 +23,14 @@ public class BearerTokenAuthenticationFilter extends OncePerRequestFilter {
 
     private final AuthService authService;
 
-    public BearerTokenAuthenticationFilter(AuthService authService) {
+    public BearerTokenAuthenticationFilter(final AuthService authService) {
         this.authService = authService;
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+    protected void doFilterInternal(final HttpServletRequest request, final HttpServletResponse response, final FilterChain chain)
             throws ServletException, IOException {
-        String header = request.getHeader(HttpHeaders.AUTHORIZATION);
+        final String header = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (header != null && header.startsWith(PREFIX)) {
             authService.findUserIdByToken(header.substring(PREFIX.length()).trim())
                     .ifPresent(userId -> SecurityContextHolder.getContext().setAuthentication(

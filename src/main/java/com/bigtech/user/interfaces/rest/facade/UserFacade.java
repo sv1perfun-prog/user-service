@@ -13,12 +13,12 @@ public class UserFacade {
     private final AuthService authService;
     private final UserRestMapper userMapper;
 
-    public UserFacade(AuthService authService, UserRestMapper userMapper) {
+    public UserFacade(final AuthService authService, final UserRestMapper userMapper) {
         this.authService = authService;
         this.userMapper = userMapper;
     }
 
-    public UserResponse getUser(Long userId) {
+    public UserResponse getUser(final Long userId) {
         return authService.findUser(userId)
                 .map(userMapper::toResponse)
                 .orElseThrow(() -> new UserNotFoundException(userId));

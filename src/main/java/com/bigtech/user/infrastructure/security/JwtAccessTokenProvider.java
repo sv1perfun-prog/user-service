@@ -33,9 +33,9 @@ class JwtAccessTokenProvider implements AccessTokenProvider {
     private final NimbusJwtDecoder decoder;
     private final Duration tokenTtl;
 
-    JwtAccessTokenProvider(@Value("${app.auth.jwt-secret}") String base64Secret,
-                           @Value("${app.auth.token-ttl-hours}") long tokenTtlHours) {
-        SecretKey key = toKey(base64Secret);
+    JwtAccessTokenProvider(@Value("${app.auth.jwt-secret}") final String base64Secret,
+                           @Value("${app.auth.token-ttl-hours}") final long tokenTtlHours) {
+        final SecretKey key = toKey(base64Secret);
         this.encoder = new NimbusJwtEncoder(new ImmutableSecret<>(key));
         this.decoder = NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS256).build();
         this.decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(ISSUER));
@@ -43,32 +43,32 @@ class JwtAccessTokenProvider implements AccessTokenProvider {
     }
 
     @Override
-    public IssuedToken issue(Long userId) {
+    public IssuedToken issue(final Long userId) {
         // JWT timestamps have second precision.
-        Instant issuedAt = Instant.now().truncatedTo(ChronoUnit.SECONDS);
-        Instant expiresAt = issuedAt.plus(tokenTtl);
-        JwtClaimsSet claims = JwtClaimsSet.builder()
+        final Instant issuedAt = Instant.now().truncatedTo(ChronoUnit.SECONDS);
+        final Instant expiresAt = issuedAt.plus(tokenTtl);
+        final JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(ISSUER)
                 .subject(userId.toString())
                 .issuedAt(issuedAt)
                 .expiresAt(expiresAt)
                 .build();
-        JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
-        String token = encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+        final JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
+        final String token = encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
         return new IssuedToken(token, expiresAt);
     }
 
     @Override
-    public Optional<Long> findUserId(String token) {
+    public Optional<Long> findUserId(final String token) {
         try {
             return Optional.of(Long.valueOf(decoder.decode(token).getSubject()));
-        } catch (JwtException e) {
+        } catch (final JwtException e) {
             return Optional.empty();
         }
     }
 
-    private static SecretKey toKey(String base64Secret) {
-        byte[] bytes = Base64.getDecoder().decode(base64Secret.trim());
+    private static SecretKey toKey(final String base64Secret) {
+        final byte[] bytes = Base64.getDecoder().decode(base64Secret.trim());
         if (bytes.length < MIN_SECRET_BYTES) {
             throw new IllegalStateException("app.auth.jwt-secret must be at least " + MIN_SECRET_BYTES + " bytes");
         }

@@ -13,12 +13,12 @@ public class UserController {
 
     private final UserFacade userFacade;
 
-    public UserController(UserFacade userFacade) {
+    public UserController(final UserFacade userFacade) {
         this.userFacade = userFacade;
     }
 
     @GetMapping("/me")
-    public UserResponse me(@AuthenticationPrincipal Long userId) {
+    public UserResponse me(@AuthenticationPrincipal final Long userId) {
         return userFacade.getUser(userId);
     }
 }

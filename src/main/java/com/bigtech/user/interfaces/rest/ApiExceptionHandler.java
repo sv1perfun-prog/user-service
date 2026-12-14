@@ -15,31 +15,31 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class ApiExceptionHandler {
 
     @ExceptionHandler(EmailAlreadyRegisteredException.class)
-    public ResponseEntity<Map<String, Object>> emailTaken(EmailAlreadyRegisteredException ex) {
+    public ResponseEntity<Map<String, Object>> emailTaken(final EmailAlreadyRegisteredException ex) {
         return error(HttpStatus.CONFLICT, ex.getMessage());
     }
 
     @ExceptionHandler(InvalidCredentialsException.class)
-    public ResponseEntity<Map<String, Object>> invalidCredentials(InvalidCredentialsException ex) {
+    public ResponseEntity<Map<String, Object>> invalidCredentials(final InvalidCredentialsException ex) {
         return error(HttpStatus.UNAUTHORIZED, ex.getMessage());
     }
 
     @ExceptionHandler(UserNotFoundException.class)
-    public ResponseEntity<Map<String, Object>> userNotFound(UserNotFoundException ex) {
+    public ResponseEntity<Map<String, Object>> userNotFound(final UserNotFoundException ex) {
         return error(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> validation(MethodArgumentNotValidException ex) {
-        Map<String, String> fields = new LinkedHashMap<>();
+    public ResponseEntity<Map<String, Object>> validation(final MethodArgumentNotValidException ex) {
+        final Map<String, String> fields = new LinkedHashMap<>();
         ex.getBindingResult().getFieldErrors().forEach(e -> fields.put(e.getField(), e.getDefaultMessage()));
-        Map<String, Object> body = new LinkedHashMap<>();
+        final Map<String, Object> body = new LinkedHashMap<>();
         body.put("message", "Validation failed");
         body.put("fields", fields);
         return ResponseEntity.badRequest().body(body);
     }
 
-    private static ResponseEntity<Map<String, Object>> error(HttpStatus status, String message) {
+    private static ResponseEntity<Map<String, Object>> error(final HttpStatus status, final String message) {
         return ResponseEntity.status(status).body(Map.of("message", message));
     }
 }

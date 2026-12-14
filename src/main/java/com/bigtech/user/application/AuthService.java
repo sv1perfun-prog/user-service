@@ -20,15 +20,15 @@ public class AuthService {
     private final AccessTokenProvider tokens;
     private final PasswordEncoder passwordEncoder;
 
-    public AuthService(UserRepository users, AccessTokenProvider tokens, PasswordEncoder passwordEncoder) {
+    public AuthService(final UserRepository users, final AccessTokenProvider tokens, final PasswordEncoder passwordEncoder) {
         this.users = users;
         this.tokens = tokens;
         this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
-    public User register(RegisterUserCommand command) {
-        String normalizedEmail = normalizeEmail(command.email());
+    public User register(final RegisterUserCommand command) {
+        final String normalizedEmail = normalizeEmail(command.email());
         if (users.existsByEmail(normalizedEmail)) {
             throw new EmailAlreadyRegisteredException(normalizedEmail);
         }
@@ -42,23 +42,23 @@ public class AuthService {
     }
 
     @Transactional(readOnly = true)
-    public IssuedToken login(String email, String rawPassword) {
-        User user = users.findByEmail(normalizeEmail(email))
+    public IssuedToken login(final String email, final String rawPassword) {
+        final User user = users.findByEmail(normalizeEmail(email))
                 .filter(u -> passwordEncoder.matches(rawPassword, u.passwordHash()))
                 .orElseThrow(InvalidCredentialsException::new);
         return tokens.issue(user.id());
     }
 
-    public Optional<Long> findUserIdByToken(String token) {
+    public Optional<Long> findUserIdByToken(final String token) {
         return tokens.findUserId(token);
     }
 
     @Transactional(readOnly = true)
-    public Optional<User> findUser(Long userId) {
+    public Optional<User> findUser(final Long userId) {
         return users.findById(userId);
     }
 
-    private static String normalizeEmail(String email) {
+    private static String normalizeEmail(final String email) {
         return email.trim().toLowerCase();
     }
 }

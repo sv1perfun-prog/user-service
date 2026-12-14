@@ -18,21 +18,21 @@ public class AuthFacade {
     private final AuthRestMapper authMapper;
     private final UserRestMapper userMapper;
 
-    public AuthFacade(AuthService authService, AuthRestMapper authMapper, UserRestMapper userMapper) {
+    public AuthFacade(final AuthService authService, final AuthRestMapper authMapper, final UserRestMapper userMapper) {
         this.authService = authService;
         this.authMapper = authMapper;
         this.userMapper = userMapper;
     }
 
-    public UserResponse register(RegisterRequest request) {
+    public UserResponse register(final RegisterRequest request) {
         return userMapper.toResponse(authService.register(authMapper.toCommand(request)));
     }
 
-    public LoginResponse login(LoginRequest request) {
+    public LoginResponse login(final LoginRequest request) {
         return authMapper.toLoginResponse(authService.login(request.email(), request.password()));
     }
 
-    public TokenValidationResponse validate(Long userId) {
+    public TokenValidationResponse validate(final Long userId) {
         return authMapper.toTokenValidationResponse(userId);
     }
 }

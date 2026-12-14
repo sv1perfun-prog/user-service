@@ -22,23 +22,23 @@ public class AuthController {
 
     private final AuthFacade authFacade;
 
-    public AuthController(AuthFacade authFacade) {
+    public AuthController(final AuthFacade authFacade) {
         this.authFacade = authFacade;
     }
 
     @PostMapping("/register")
-    public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest request) {
+    public ResponseEntity<UserResponse> register(@Valid @RequestBody final RegisterRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(authFacade.register(request));
     }
 
     @PostMapping("/login")
-    public LoginResponse login(@Valid @RequestBody LoginRequest request) {
+    public LoginResponse login(@Valid @RequestBody final LoginRequest request) {
         return authFacade.login(request);
     }
 
     /** Called by other services to check a Bearer token. Returns 401 when the token is invalid. */
     @GetMapping("/validate")
-    public TokenValidationResponse validate(@AuthenticationPrincipal Long userId) {
+    public TokenValidationResponse validate(@AuthenticationPrincipal final Long userId) {
         return authFacade.validate(userId);
     }
 }
