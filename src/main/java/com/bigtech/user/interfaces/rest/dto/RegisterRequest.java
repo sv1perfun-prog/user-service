@@ -12,5 +12,6 @@ public record RegisterRequest(
         // BCrypt only uses the first 72 bytes, so longer passwords are rejected.
         @NotBlank @Size(min = 8, max = 72) String password,
         @NotBlank @Size(max = 255) String fullName,
-        @NotNull @Past LocalDate birthDate) {
+        @NotNull @Past LocalDate birthDate
+) {
 }

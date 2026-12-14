@@ -7,5 +7,6 @@ public record RegisterUserCommand(
         String email,
         String password,
         String fullName,
-        LocalDate birthDate) {
+        LocalDate birthDate
+) {
 }

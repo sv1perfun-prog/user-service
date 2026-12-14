@@ -9,5 +9,6 @@ public record User(
         String passwordHash,
         String fullName,
         LocalDate birthDate,
-        Instant registeredAt) {
+        Instant registeredAt
+) {
 }
