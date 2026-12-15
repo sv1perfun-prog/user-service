@@ -44,6 +44,11 @@ public class SecurityConfig {
                         .requestMatchers(
                                 ApiPaths.AUTH + ApiPaths.REGISTER,
                                 ApiPaths.AUTH + ApiPaths.LOGIN,
+                                ApiPaths.AUTH + ApiPaths.GOOGLE,
+                                ApiPaths.AUTH + ApiPaths.VERIFY_EMAIL,
+                                ApiPaths.AUTH + ApiPaths.RESEND_VERIFICATION,
+                                ApiPaths.AUTH + ApiPaths.FORGOT_PASSWORD,
+                                ApiPaths.AUTH + ApiPaths.RESET_PASSWORD,
                                 ApiPaths.HEALTH).permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(new BearerTokenAuthenticationFilter(authService),

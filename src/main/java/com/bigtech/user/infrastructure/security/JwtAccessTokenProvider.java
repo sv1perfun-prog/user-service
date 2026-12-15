@@ -11,6 +11,7 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
@@ -22,8 +23,10 @@ import org.springframework.stereotype.Component;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
+import com.bigtech.user.application.dto.AuthenticatedUser;
 import com.bigtech.user.application.dto.IssuedToken;
 import com.bigtech.user.application.port.AccessTokenProvider;
+import com.bigtech.user.domain.model.Role;
 
 /** Stateless access tokens: JWTs signed with HMAC-SHA256. Nothing is stored in the database. */
 @Component
@@ -32,6 +35,7 @@ class JwtAccessTokenProvider implements AccessTokenProvider {
     private static final String ISSUER = "user-service";
     private static final String SECRET_PROPERTY = "${app.auth.jwt-secret}";
     private static final String TOKEN_TTL_PROPERTY = "${app.auth.token-ttl-hours}";
+    private static final String ROLE_CLAIM = "role";
     private static final String KEY_ALGORITHM = "HmacSHA256";
     private static final String SHORT_SECRET_MESSAGE = "app.auth.jwt-secret must be at least %d bytes";
     private static final int MIN_SECRET_BYTES = 32;
@@ -50,13 +54,14 @@ class JwtAccessTokenProvider implements AccessTokenProvider {
     }
 
     @Override
-    public IssuedToken issue(final Long userId) {
+    public IssuedToken issue(final Long userId, final Role role) {
         // JWT timestamps have second precision.
         final Instant issuedAt = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         final Instant expiresAt = issuedAt.plus(tokenTtl);
         final JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(ISSUER)
                 .subject(userId.toString())
+                .claim(ROLE_CLAIM, role.name())
                 .issuedAt(issuedAt)
                 .expiresAt(expiresAt)
                 .build();
@@ -66,12 +71,19 @@ class JwtAccessTokenProvider implements AccessTokenProvider {
     }
 
     @Override
-    public Optional<Long> findUserId(final String token) {
+    public Optional<AuthenticatedUser> parse(final String token) {
         try {
-            return Optional.of(Long.valueOf(decoder.decode(token).getSubject()));
-        } catch (final JwtException e) {
+            final Jwt jwt = decoder.decode(token);
+            return Optional.of(new AuthenticatedUser(Long.valueOf(jwt.getSubject()), roleOf(jwt)));
+        } catch (final JwtException | IllegalArgumentException e) {
             return Optional.empty();
         }
+    }
+
+    /** Tokens issued before roles existed have no role claim and count as USER. */
+    private static Role roleOf(final Jwt jwt) {
+        final String role = jwt.getClaimAsString(ROLE_CLAIM);
+        return role == null ? Role.USER : Role.valueOf(role);
     }
 
     private static SecretKey toKey(final String base64Secret) {

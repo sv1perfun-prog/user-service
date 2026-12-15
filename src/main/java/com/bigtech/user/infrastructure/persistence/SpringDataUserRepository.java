@@ -8,5 +8,7 @@ interface SpringDataUserRepository extends JpaRepository<UserEntity, Long> {
 
     Optional<UserEntity> findByEmail(String email);
 
+    Optional<UserEntity> findByGoogleSubject(String googleSubject);
+
     boolean existsByEmail(String email);
 }

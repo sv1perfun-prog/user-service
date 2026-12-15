@@ -1,4 +1,6 @@
 package com.bigtech.user.interfaces.rest.dto;
 
-public record TokenValidationResponse(Long userId) {
+import com.bigtech.user.domain.model.Role;
+
+public record TokenValidationResponse(Long userId, Role role) {
 }

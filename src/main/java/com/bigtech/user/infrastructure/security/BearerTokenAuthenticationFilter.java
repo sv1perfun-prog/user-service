@@ -15,15 +15,16 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import com.bigtech.user.application.AuthService;
+import com.bigtech.user.application.dto.AuthenticatedUser;
 
 /**
  * Reads "Authorization: Bearer &lt;token&gt;" and, if the token is valid, sets the user ID
- * as the authentication principal. Invalid or missing tokens are left unauthenticated.
+ * and role as the authentication principal. Invalid or missing tokens are left unauthenticated.
  */
 public class BearerTokenAuthenticationFilter extends OncePerRequestFilter {
 
     private static final String PREFIX = "Bearer ";
-    private static final String USER_ROLE = "ROLE_USER";
+    private static final String ROLE_PREFIX = "ROLE_";
 
     private final AuthService authService;
 
@@ -38,11 +39,15 @@ public class BearerTokenAuthenticationFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         final String header = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (header != null && header.startsWith(PREFIX)) {
-            authService.findUserIdByToken(header.substring(PREFIX.length()).trim())
-                    .ifPresent(userId -> SecurityContextHolder.getContext().setAuthentication(
+            authService.findAuthenticatedUser(header.substring(PREFIX.length()).trim())
+                    .ifPresent(user -> SecurityContextHolder.getContext().setAuthentication(
                             new UsernamePasswordAuthenticationToken(
-                                    userId, null, List.of(new SimpleGrantedAuthority(USER_ROLE)))));
+                                    user, null, List.of(authority(user)))));
         }
         chain.doFilter(request, response);
+    }
+
+    private static SimpleGrantedAuthority authority(final AuthenticatedUser user) {
+        return new SimpleGrantedAuthority(ROLE_PREFIX + user.role().name());
     }
 }

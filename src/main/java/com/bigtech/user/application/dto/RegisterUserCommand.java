@@ -6,6 +6,7 @@ import java.time.LocalDate;
 public record RegisterUserCommand(
         String email,
         String password,
+        String confirmPassword,
         String fullName,
         LocalDate birthDate
 ) {

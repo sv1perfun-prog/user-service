@@ -10,8 +10,13 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.bigtech.user.domain.exception.EmailAlreadyRegisteredException;
+import com.bigtech.user.domain.exception.EmailNotVerifiedException;
 import com.bigtech.user.domain.exception.InvalidCredentialsException;
+import com.bigtech.user.domain.exception.InvalidEmailTokenException;
+import com.bigtech.user.domain.exception.InvalidGoogleTokenException;
+import com.bigtech.user.domain.exception.PasswordMismatchException;
 import com.bigtech.user.domain.exception.UserNotFoundException;
+import com.bigtech.user.domain.exception.WrongCurrentPasswordException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -27,6 +32,31 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler(InvalidCredentialsException.class)
     public ResponseEntity<Map<String, Object>> invalidCredentials(final InvalidCredentialsException ex) {
+        return error(HttpStatus.UNAUTHORIZED, ex.getMessage());
+    }
+
+    @ExceptionHandler(EmailNotVerifiedException.class)
+    public ResponseEntity<Map<String, Object>> emailNotVerified(final EmailNotVerifiedException ex) {
+        return error(HttpStatus.FORBIDDEN, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidEmailTokenException.class)
+    public ResponseEntity<Map<String, Object>> invalidEmailToken(final InvalidEmailTokenException ex) {
+        return error(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    @ExceptionHandler(PasswordMismatchException.class)
+    public ResponseEntity<Map<String, Object>> passwordMismatch(final PasswordMismatchException ex) {
+        return error(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    @ExceptionHandler(WrongCurrentPasswordException.class)
+    public ResponseEntity<Map<String, Object>> wrongCurrentPassword(final WrongCurrentPasswordException ex) {
+        return error(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidGoogleTokenException.class)
+    public ResponseEntity<Map<String, Object>> invalidGoogleToken(final InvalidGoogleTokenException ex) {
         return error(HttpStatus.UNAUTHORIZED, ex.getMessage());
     }
 

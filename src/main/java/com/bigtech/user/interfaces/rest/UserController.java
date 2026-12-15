@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.bigtech.user.application.dto.AuthenticatedUser;
 import com.bigtech.user.interfaces.rest.dto.UserResponse;
 import com.bigtech.user.interfaces.rest.facade.UserFacade;
 
@@ -19,7 +20,7 @@ public class UserController {
     }
 
     @GetMapping("/me")
-    public UserResponse me(@AuthenticationPrincipal final Long userId) {
-        return userFacade.getUser(userId);
+    public UserResponse me(@AuthenticationPrincipal final AuthenticatedUser user) {
+        return userFacade.getUser(user.userId());
     }
 }

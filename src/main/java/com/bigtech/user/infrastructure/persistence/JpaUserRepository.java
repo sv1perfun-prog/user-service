@@ -36,6 +36,11 @@ class JpaUserRepository implements UserRepository {
     }
 
     @Override
+    public Optional<User> findByGoogleSubject(final String googleSubject) {
+        return jpa.findByGoogleSubject(googleSubject).map(mapper::toDomain);
+    }
+
+    @Override
     public boolean existsByEmail(final String email) {
         return jpa.existsByEmail(email);
     }
