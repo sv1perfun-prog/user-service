@@ -9,5 +9,5 @@ import org.mapstruct.ReportingPolicy;
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING, unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface UserRestMapper {
 
-    UserResponse toResponse(User user);
+    UserResponse toResponse(final User user);
 }

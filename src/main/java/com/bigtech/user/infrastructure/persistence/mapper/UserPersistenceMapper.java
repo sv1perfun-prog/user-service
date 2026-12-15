@@ -9,7 +9,7 @@ import org.mapstruct.ReportingPolicy;
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING, unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface UserPersistenceMapper {
 
-    UserEntity toEntity(User user);
+    UserEntity toEntity(final User user);
 
-    User toDomain(UserEntity entity);
+    User toDomain(final UserEntity entity);
 }

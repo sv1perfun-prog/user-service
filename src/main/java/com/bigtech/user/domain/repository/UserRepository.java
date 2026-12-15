@@ -5,11 +5,11 @@ import java.util.Optional;
 
 public interface UserRepository {
 
-    User save(User user);
+    User save(final User user);
 
-    Optional<User> findById(Long id);
+    Optional<User> findById(final Long id);
 
-    Optional<User> findByEmail(String email);
+    Optional<User> findByEmail(final String email);
 
-    boolean existsByEmail(String email);
+    boolean existsByEmail(final String email);
 }
