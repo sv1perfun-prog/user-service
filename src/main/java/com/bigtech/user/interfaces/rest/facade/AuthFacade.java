@@ -1,5 +1,7 @@
 package com.bigtech.user.interfaces.rest.facade;
 
+import org.springframework.stereotype.Component;
+
 import com.bigtech.user.application.AuthService;
 import com.bigtech.user.interfaces.rest.dto.LoginRequest;
 import com.bigtech.user.interfaces.rest.dto.LoginResponse;
@@ -8,7 +10,6 @@ import com.bigtech.user.interfaces.rest.dto.TokenValidationResponse;
 import com.bigtech.user.interfaces.rest.dto.UserResponse;
 import com.bigtech.user.interfaces.rest.mapper.AuthRestMapper;
 import com.bigtech.user.interfaces.rest.mapper.UserRestMapper;
-import org.springframework.stereotype.Component;
 
 /** Sits between the authentication endpoints and the services: calls services and maps their results. */
 @Component

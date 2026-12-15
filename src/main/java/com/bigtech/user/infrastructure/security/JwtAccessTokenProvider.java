@@ -1,8 +1,5 @@
 package com.bigtech.user.infrastructure.security;
 
-import com.bigtech.user.application.dto.IssuedToken;
-import com.bigtech.user.application.port.AccessTokenProvider;
-import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -10,6 +7,7 @@ import java.util.Base64;
 import java.util.Optional;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -21,6 +19,11 @@ import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.stereotype.Component;
+
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
+
+import com.bigtech.user.application.dto.IssuedToken;
+import com.bigtech.user.application.port.AccessTokenProvider;
 
 /** Stateless access tokens: JWTs signed with HMAC-SHA256. Nothing is stored in the database. */
 @Component

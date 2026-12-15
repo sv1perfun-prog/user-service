@@ -52,6 +52,16 @@ to this service on its own.
     `@PostMapping`, etc.);
   - the table name in `@Table(name = ...)` on an entity.
 
+### Imports
+
+- Group imports by origin, in this order, with a blank line between groups:
+  1. JDK: `java.` and `javax.`;
+  2. Spring: `org.springframework.`;
+  3. other third-party libraries (for example `jakarta.`, `lombok.`, `org.mapstruct.`, `com.nimbusds.`);
+  4. project packages: `com.bigtech.`.
+- Sort the imports alphabetically within each group, in ASCII order (uppercase before lowercase, as the IDE does by default). Static imports go in their own group at the top.
+- Do not use wildcard imports (`import java.util.*;`). Import each class explicitly, including JDK packages.
+
 ## Git and pull requests
 
 - Follow the Git and pull request rules of the root `CLAUDE.md` of the repository

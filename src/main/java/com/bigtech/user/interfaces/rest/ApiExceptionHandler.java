@@ -1,15 +1,17 @@
 package com.bigtech.user.interfaces.rest;
 
-import com.bigtech.user.domain.exception.EmailAlreadyRegisteredException;
-import com.bigtech.user.domain.exception.InvalidCredentialsException;
-import com.bigtech.user.domain.exception.UserNotFoundException;
 import java.util.LinkedHashMap;
 import java.util.Map;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+import com.bigtech.user.domain.exception.EmailAlreadyRegisteredException;
+import com.bigtech.user.domain.exception.InvalidCredentialsException;
+import com.bigtech.user.domain.exception.UserNotFoundException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {

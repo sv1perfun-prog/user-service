@@ -1,5 +1,12 @@
 package com.bigtech.user.application;
 
+import java.time.Instant;
+import java.util.Optional;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.bigtech.user.application.dto.IssuedToken;
 import com.bigtech.user.application.dto.RegisterUserCommand;
 import com.bigtech.user.application.port.AccessTokenProvider;
@@ -7,11 +14,6 @@ import com.bigtech.user.domain.exception.EmailAlreadyRegisteredException;
 import com.bigtech.user.domain.exception.InvalidCredentialsException;
 import com.bigtech.user.domain.model.User;
 import com.bigtech.user.domain.repository.UserRepository;
-import java.time.Instant;
-import java.util.Optional;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AuthService {

@@ -1,10 +1,12 @@
 package com.bigtech.user.infrastructure.persistence;
 
+import java.util.Optional;
+
+import org.springframework.stereotype.Repository;
+
 import com.bigtech.user.domain.model.User;
 import com.bigtech.user.domain.repository.UserRepository;
 import com.bigtech.user.infrastructure.persistence.mapper.UserPersistenceMapper;
-import java.util.Optional;
-import org.springframework.stereotype.Repository;
 
 /** Adapter that maps the domain {@link UserRepository} port onto Spring Data JPA. */
 @Repository
