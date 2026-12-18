@@ -14,22 +14,23 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import com.bigtech.user.application.AuthService;
 import com.bigtech.user.application.dto.AuthenticatedUser;
+import com.bigtech.user.application.port.AccessTokenProvider;
 
 /**
  * Reads "Authorization: Bearer &lt;token&gt;" and, if the token is valid, sets the user ID
  * and role as the authentication principal. Invalid or missing tokens are left unauthenticated.
+ * The token is checked with the access token port only, so a request does not open a transaction.
  */
 public class BearerTokenAuthenticationFilter extends OncePerRequestFilter {
 
     private static final String PREFIX = "Bearer ";
     private static final String ROLE_PREFIX = "ROLE_";
 
-    private final AuthService authService;
+    private final AccessTokenProvider tokens;
 
-    public BearerTokenAuthenticationFilter(final AuthService authService) {
-        this.authService = authService;
+    public BearerTokenAuthenticationFilter(final AccessTokenProvider tokens) {
+        this.tokens = tokens;
     }
 
     @Override
@@ -39,7 +40,7 @@ public class BearerTokenAuthenticationFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
         final String header = request.getHeader(HttpHeaders.AUTHORIZATION);
         if (header != null && header.startsWith(PREFIX)) {
-            authService.findAuthenticatedUser(header.substring(PREFIX.length()).trim())
+            tokens.parse(header.substring(PREFIX.length()).trim())
                     .ifPresent(user -> SecurityContextHolder.getContext().setAuthentication(
                             new UsernamePasswordAuthenticationToken(
                                     user, null, List.of(authority(user)))));

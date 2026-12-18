@@ -11,11 +11,13 @@ Manages users, registration, login and Bearer access tokens (JWT, HS256). Other 
 | Package | Contents |
 |---------|----------|
 | `domain` | Models, repository ports, domain exceptions |
-| `application` | Use case services and their input and output records (`application/dto`) |
-| `infrastructure` | JPA adapters with their MapStruct mappers, security |
+| `application` | Pure Java, no Spring: service interfaces, their plain implementations, ports (`application/port`) and input and output records (`application/dto`) |
+| `infrastructure` | Port adapters (JPA with MapStruct mappers, JWT, SMTP, Google, BCrypt), security, bean wiring (`config`) and the transaction aspect (`transaction`) |
 | `interfaces/rest` | Controllers, facades, REST DTOs, MapStruct mappers |
 
 Controllers call only facades. A facade calls one or more services and maps the results to REST DTOs.
+
+Transactions are not declared in `application`. One aspect (`TransactionAspect`) wraps every method of the `*Service` interfaces; methods marked `@ReadOnly` get a read-only transaction.
 
 ## Endpoints
 
