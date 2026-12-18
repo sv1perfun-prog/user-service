@@ -1,68 +1,44 @@
 package com.bigtech.user.application;
 
-import java.time.Instant;
 import java.util.Optional;
-
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.bigtech.user.application.dto.IssuedToken;
 import com.bigtech.user.application.dto.RegisterUserCommand;
-import com.bigtech.user.application.port.AccessTokenProvider;
 import com.bigtech.user.domain.exception.EmailAlreadyRegisteredException;
+import com.bigtech.user.domain.exception.EmailNotVerifiedException;
 import com.bigtech.user.domain.exception.InvalidCredentialsException;
+import com.bigtech.user.domain.exception.InvalidGoogleTokenException;
+import com.bigtech.user.domain.exception.PasswordMismatchException;
 import com.bigtech.user.domain.model.User;
-import com.bigtech.user.domain.repository.UserRepository;
 
-@Service
-public class AuthService {
+/** Registration and sign-in. */
+public interface AuthService {
 
-    private final UserRepository users;
-    private final AccessTokenProvider tokens;
-    private final PasswordEncoder passwordEncoder;
+    /**
+     * Creates an unconfirmed account and sends the confirmation link. The user cannot log in before
+     * that.
+     *
+     * @throws PasswordMismatchException if the password and its confirmation differ
+     * @throws EmailAlreadyRegisteredException if the email is taken
+     */
+    User register(RegisterUserCommand command);
 
-    public AuthService(final UserRepository users,
-                       final AccessTokenProvider tokens,
-                       final PasswordEncoder passwordEncoder) {
-        this.users = users;
-        this.tokens = tokens;
-        this.passwordEncoder = passwordEncoder;
-    }
+    /**
+     * Signs in with an email and a password.
+     *
+     * @throws InvalidCredentialsException if the email or the password is wrong
+     * @throws EmailNotVerifiedException if the email is not confirmed yet
+     */
+    IssuedToken login(String email, String rawPassword);
 
-    @Transactional
-    public User register(final RegisterUserCommand command) {
-        final String normalizedEmail = normalizeEmail(command.email());
-        if (users.existsByEmail(normalizedEmail)) {
-            throw new EmailAlreadyRegisteredException(normalizedEmail);
-        }
-        return users.save(new User(
-                null,
-                normalizedEmail,
-                passwordEncoder.encode(command.password()),
-                command.fullName().trim(),
-                command.birthDate(),
-                Instant.now()));
-    }
+    /**
+     * Signs in with a Google ID token. A new account is created on the first sign-in. An existing
+     * account with the same email is linked to Google.
+     *
+     * @throws InvalidGoogleTokenException if the token is not valid or its email is not verified
+     */
+    IssuedToken loginWithGoogle(String idToken);
 
-    @Transactional(readOnly = true)
-    public IssuedToken login(final String email, final String rawPassword) {
-        final User user = users.findByEmail(normalizeEmail(email))
-                .filter(u -> passwordEncoder.matches(rawPassword, u.passwordHash()))
-                .orElseThrow(InvalidCredentialsException::new);
-        return tokens.issue(user.id());
-    }
-
-    public Optional<Long> findUserIdByToken(final String token) {
-        return tokens.findUserId(token);
-    }
-
-    @Transactional(readOnly = true)
-    public Optional<User> findUser(final Long userId) {
-        return users.findById(userId);
-    }
-
-    private static String normalizeEmail(final String email) {
-        return email.trim().toLowerCase();
-    }
+    @ReadOnly
+    Optional<User> findUser(Long userId);
 }

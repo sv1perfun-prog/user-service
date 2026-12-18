@@ -80,3 +80,86 @@ databaseChangeLog:
       changes:
         - dropTable:
             tableName: access_tokens
+
+  # Roles, email confirmation and Google accounts.
+  - changeSet:
+      id: 004-roles-email-verification-google
+      author: big-tech
+      changes:
+        - addColumn:
+            tableName: users
+            columns:
+              - column:
+                  name: role
+                  type: VARCHAR(20)
+                  defaultValue: USER
+                  constraints:
+                    nullable: false
+              - column:
+                  name: email_verified
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: google_subject
+                  type: VARCHAR(255)
+                  constraints:
+                    unique: true
+                    uniqueConstraintName: uk_users_google_subject
+        # Users that registered before email confirmation existed stay able to log in.
+        - update:
+            tableName: users
+            columns:
+              - column:
+                  name: email_verified
+                  valueBoolean: true
+        # Google accounts have no password and no birth date.
+        - dropNotNullConstraint:
+            tableName: users
+            columnName: password_hash
+            columnDataType: VARCHAR(100)
+        - dropNotNullConstraint:
+            tableName: users
+            columnName: birth_date
+            columnDataType: DATE
+
+  - changeSet:
+      id: 005-create-email-tokens
+      author: big-tech
+      changes:
+        - createTable:
+            tableName: email_tokens
+            columns:
+              - column:
+                  name: token_hash
+                  type: VARCHAR(64)
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_email_tokens_user
+                    references: users(id)
+                    deleteCascade: true
+              - column:
+                  name: type
+                  type: VARCHAR(30)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: expires_at
+                  type: TIMESTAMP WITH TIME ZONE
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: email_tokens
+            indexName: idx_email_tokens_user_type
+            columns:
+              - column:
+                  name: user_id
+              - column:
+                  name: type
